@@ -234,6 +234,8 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 .pct i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
 .pct i.w{background:#fff}.pct i.g{background:var(--g)}
 .pk2 .gold-card{background:var(--g);color:var(--ink)}
+.lead{margin:0 0 4px;color:var(--mute);font-size:15px}.lead p{margin:0 0 4px}
+.sub{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:16px;font-weight:900;color:var(--w)}.sub.g{color:var(--g)}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .intro p{margin:6px 0 0}.intro .mt{font-weight:700;color:var(--soft)}
 .card.gold-c{background:var(--g)}.card.gold-c .mt{color:rgba(17,17,17,.7)}
@@ -564,9 +566,10 @@ function viewPocket(){
 function viewSetup(){
   $('#main').innerHTML=`<section class="setup">
     <h2>환율로 하는 <em>두 가지</em> 게임</h2>
-    <p class="note">달러는 '사과', 원화는 '돈'이라고 불러요. 기록은 이 폰(브라우저)에만 저장돼요.</p>
+    <div class="lead"><p>기록은 이 폰(브라우저)에만 저장돼요.</p><p>달러는 '사과', 원화는 '돈'이라고 불러요.</p></div>
     <div class="opt">
       <div class="raise"><h3 style="font-size:18px;font-weight:900;margin-bottom:8px">내 규칙으로 시작</h3><p style="color:var(--mute)">숫자만 넣으면 사다리 칸이 자동으로 생겨요.</p>
+        <h4 class="sub">사다리 게임</h4>
         <div class="form f2">
           <label class="f">기준 칸 환율<input id="s-base" inputmode="decimal" value="1350"></label>
           <label class="f">간격 (원)<input id="s-gap" inputmode="decimal" value="3"></label>
@@ -575,8 +578,11 @@ function viewSetup(){
           <label class="f">사과 칸 수 (기준 위)<input id="s-up" inputmode="numeric" value="10"></label>
           <label class="f">돈 칸 수 (기준 아래)<input id="s-down" inputmode="numeric" value="10"></label>
           <label class="f">사다리 원화<input id="s-krw" inputmode="decimal" value="5400000"></label>
-          <label class="f">과실 게임 1회 달러<input id="s-aunit" inputmode="decimal" value="1000"></label>
-          <label class="f">과실 게임 기준 (원)<input id="s-agap" inputmode="decimal" value="2"></label>
+        </div>
+        <h4 class="sub g">과실 게임</h4>
+        <div class="form f2">
+          <label class="f">1회 달러<input id="s-aunit" inputmode="decimal" value="1000"></label>
+          <label class="f">기준 (원)<input id="s-agap" inputmode="decimal" value="2"></label>
         </div>
         <button class="btn gold" data-act="seed-blank">시작하기</button></div>
       <div class="card"><h3>먼저 둘러보기</h3><p>예시 기록으로 눌러 보세요. 다 보면 맨 아래 '처음부터 다시'로 지울 수 있어요.</p><button class="btn dark" data-act="seed-sample">체험해 보기</button>
