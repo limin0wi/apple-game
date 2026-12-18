@@ -235,7 +235,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 .pct i.w{background:#fff}.pct i.g{background:var(--g)}
 .pk2 .gold-card{background:var(--g);color:var(--ink)}
 .lead{margin:0 0 4px;color:var(--mute);font-size:15px}.lead p{margin:0 0 4px}
-.calc{margin:18px 0 14px;padding:12px 14px;border-radius:12px;background:var(--k);font-size:15px;line-height:1.6}.calc b{color:var(--g)}.calc span{font-size:13px;color:var(--mute)}
+.calc{margin:18px 0 14px;padding:12px 14px;border-radius:12px;background:var(--k);font-size:15px;line-height:1.6}.calc b{color:var(--g)}.calc span{font-size:13px;color:var(--mute)}.calc .short{color:var(--g);font-weight:700;font-size:14px}.calc .left{color:var(--w);font-size:14px}
 .sub{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:16px;font-weight:900;color:var(--w)}.sub.g{color:var(--g)}
 .grp{grid-column:1/-1;margin:8px 0 -4px;font-size:13px;font-weight:700;color:var(--g);letter-spacing:.02em}.grp:first-child{margin-top:0}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
@@ -603,7 +603,7 @@ function setupVals(){
   const g=k=>num($('#s-'+k)?.value);
   const f={base:g('base'),gap:g('gap'),unit:g('unit'),up:Math.round(g('up')??NaN),down:Math.round(g('down')??NaN),buy:g('buy'),aunit:g('aunit'),agap:g('agap'),date:nowStr().slice(0,10)};
   const ok=![f.base,f.gap,f.unit,f.up,f.down,f.buy].some(v=>v==null||Number.isNaN(v))&&f.gap>0&&f.unit>0&&f.up>=0&&f.down>=0;
-  if(ok){let s=0;for(let i=1;i<=f.down;i++)s+=(f.base-i*f.gap)*f.unit;f.autoKrw=Math.round(s)}
+  if(ok){let s=0;for(let i=1;i<=f.down;i++)s+=(f.base-i*f.gap)*f.unit;f.need=Math.round(s);f.autoKrw=Math.round(f.up*f.unit*f.buy)}
   const k=g('krw');f.krw=k!=null&&k>=0?Math.round(k):f.autoKrw;
   const fr0=$('#s-from')?.value;f.from=/^\d{4}-\d\d-\d\d$/.test(fr0||'')?fr0:f.date;
   const to0=$('#s-to')?.value;f.to=/^\d{4}-\d\d-\d\d$/.test(to0||'')?to0:plus3(f.from);
@@ -622,7 +622,7 @@ function setupCalc(){
   if(krwAuto&&ki){const {f}=setupVals();ki.value=f.autoKrw!=null?f.autoKrw:''}
   if(toAuto&&ti){const v=$('#s-from').value;ti.value=/^\d{4}-\d\d-\d\d$/.test(v)?plus3(v):''}
   const {f,ok}=setupVals();
-  el.innerHTML=ok?`달러 <b class="n">${won(f.up*f.unit)}달러</b> (사과 ${f.up}칸) · 원화 <b class="n">${won(f.krw)}원</b><br>시작 자산 <b class="n">${won(Math.round(f.up*f.unit*f.buy+f.krw))}원</b><br><span>${krwAuto?`시작 원화는 돈 칸 ${f.down}개를 모두 살 수 있는 금액으로 넣었어요. 실제 금액이 다르면 고쳐 넣어요.`:'시작 원화는 직접 넣은 금액이에요.'}</span>`:'숫자와 날짜를 모두 채워 주세요.';
+  el.innerHTML=ok?`달러 <b class="n">${won(f.up*f.unit)}달러</b> (사과 ${f.up}칸) · 원화 <b class="n">${won(f.krw)}원</b><br>시작 자산 <b class="n">${won(Math.round(f.up*f.unit*f.buy+f.krw))}원</b><br>${f.krw>=f.need?`<span class="left">돈 칸 ${f.down}개를 다 사고도 <b class="n">${won(f.krw-f.need)}원</b>이 남아요.</span>`:`<span class="short">돈 칸 ${f.down}개를 다 사려면 <b class="n">${won(f.need-f.krw)}원</b>이 더 필요해요.</span>`}<br><span>${krwAuto?'시작 원화는 50:50 규칙(달러에 쓴 만큼)으로 넣었어요. 실제 금액이 다르면 고쳐 넣어요.':'시작 원화는 직접 넣은 금액이에요. 비우면 50:50으로 돌아가요.'}</span>`:'숫자와 날짜를 모두 채워 주세요.';
 }
 
 /* ---------- 거래 창 ---------- */
