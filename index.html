@@ -351,7 +351,7 @@ function drop(){return saveLocal()}
 /* ---------- 체험용 예시 ---------- */
 function sampleSeed(){
   const day=k=>{const d=new Date();d.setDate(d.getDate()+k);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-  const s=blankSeed({base:1350,gap:3,unit:400,up:10,down:10,buy:1350,krw:5400000,aunit:1000,agap:2,date:day(-3)});
+  const s=blankSeed({base:1350,gap:3,unit:400,up:10,down:10,buy:1350,krw:5400000,aunit:1000,agap:2,date:day(-3),from:day(-3),to:day(60),vrate:1350,vkrw:1350000,vdate:day(-3),max:2});
   const c=p=>s.ladder.cells.find(x=>x.p===p);
   Object.assign(c(1350),{s:'apple',buy:1349.7,date:day(-1)});Object.assign(c(1347),{s:'apple',buy:1346.9,date:day(0)});
   s.ladder.krw=4861360;s.ladder.usd=4400;
