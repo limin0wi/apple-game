@@ -1,5 +1,5 @@
 // 사과 게임 서비스 워커: 인터넷이 없어도 앱이 열리게 해요.
-const CACHE = 'apple-game-v2';
+const CACHE = 'apple-game-v3';
 const SHELL = [
   './',
   './index.html',
