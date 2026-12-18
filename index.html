@@ -124,6 +124,7 @@ main{padding-block:26px 40px}
 .kv div span{display:block;font-size:13px;color:var(--soft);font-weight:500}
 .kv div b{font:600 22px/1.2 'IBM Plex Mono',monospace}
 .kv .wide{grid-column:1/-1}
+.kv .vnote{display:block;margin-top:4px;font-size:12px;color:var(--soft);font-weight:500}
 .big b{font-size:30px}
 .bar{height:12px;border-radius:999px;background:rgba(17,17,17,.1);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ink);border-radius:999px}
@@ -266,6 +267,7 @@ footer .btn.rs{border-color:#c0392b;color:#c0392b}footer .btn.rs.arm{background:
 .br .tr i{display:block;height:100%;border-radius:6px}
 .br .tr i.l{background:var(--w)}.br .tr i.a{background:var(--g)}
 .br span:last-child{text-align:end}
+.bday{border:0;border-top:1px solid var(--line);margin:4px 0}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:4px 0 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 </style>
@@ -518,7 +520,7 @@ function viewApple(){
   <section class="blk"><div class="sec-h"><h2 class="h3">기다리는 중 <span class="cnt">${opens.length}/${maxOpen()}</span></h2></div><div class="waits">${wait}</div></section>
   <section class="blk pk3">
     <div class="card"><div class="kv"><div class="wide big"><span>과실 게임 이익</span><b>${won(applePocket())}원</b></div></div></div>
-    <div class="card"><div class="kv"><div><span>사과 금고</span><b>${won(A.vUsd)}달러</b></div><div><span>돈 금고</span><b>${A.vKrw?won(A.vKrw):'—'}</b></div></div></div>
+    <div class="card"><div class="kv"><div><span>돈 금고</span><b>${A.vKrw?won(A.vKrw):'—'}</b></div><div><span>사과 금고</span><b>${won(A.vUsd)}달러</b>${A.vRate?`<small class="vnote">${fr(A.vRate)}원에 삼 · ${won(Math.round(A.vUsd*A.vRate))}원</small>`:''}</div></div></div>
   </section>
   <section class="blk raise">
     <div class="sec-h"><h2 class="h3">왕복 기록</h2></div>
@@ -560,7 +562,7 @@ function viewPocket(){
   </div>
   <div class="raise" style="margin-top:20px">
     <div class="legend"><span><i style="background:#fff"></i>사다리 게임</span><span><i style="background:var(--g)"></i>과실 게임</span></div>
-    <div class="bars">${ev.map(e=>`<div class="br"><span>${esc(showD(e.d).slice(0,5))} ${esc(e.name)}</span><div class="tr"><i class="${e.k}" style="width:${Math.abs(e.v)/mx*100}%"></i></div><span class="n ${e.v<0?'neg':''}">${sg(e.v)}</span></div>`).join('')||'<p class="empty">아직 없어요.</p>'}</div>
+    <div class="bars">${ev.map((e,i)=>`${i&&String(e.d).slice(0,10)!==String(ev[i-1].d).slice(0,10)?'<hr class="bday">':''}<div class="br"><span>${esc(showD(e.d).slice(0,5))} ${esc(e.name)}</span><div class="tr"><i class="${e.k}" style="width:${Math.abs(e.v)/mx*100}%"></i></div><span class="n ${e.v<0?'neg':''}">${sg(e.v)}</span></div>`).join('')||'<p class="empty">아직 없어요.</p>'}</div>
   </div>`;
 }
 
