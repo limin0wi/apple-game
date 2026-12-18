@@ -237,6 +237,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 .lead{margin:0 0 4px;color:var(--mute);font-size:15px}.lead p{margin:0 0 4px}
 .calc{margin:18px 0 14px;padding:12px 14px;border-radius:12px;background:var(--k);font-size:15px;line-height:1.6}.calc b{color:var(--g)}.calc span{font-size:13px;color:var(--mute)}
 .sub{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:16px;font-weight:900;color:var(--w)}.sub.g{color:var(--g)}
+.grp{grid-column:1/-1;margin:8px 0 -4px;font-size:13px;font-weight:700;color:var(--g);letter-spacing:.02em}.grp:first-child{margin-top:0}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .intro p{margin:6px 0 0}.intro .mt{font-weight:700;color:var(--soft)}
 .card.gold-c{background:var(--g)}.card.gold-c .mt{color:rgba(17,17,17,.7)}
@@ -366,11 +367,10 @@ function sampleSeed(){
 }
 function blankSeed(f){
   const cells=[];
-  for(let i=f.up-1;i>=0;i--)cells.push({p:+(f.base+i*f.gap).toFixed(2),s:'apple',buy:f.buy,date:f.date});
+  for(let i=f.up-1;i>=0;i--)cells.push({p:+(f.base+i*f.gap).toFixed(2),s:'apple',buy:f.buy,date:f.from});
   for(let i=1;i<=f.down;i++)cells.push({p:+(f.base-i*f.gap).toFixed(2),s:'money',buy:null,date:null});
   const usd=f.up*f.unit;
-  const to=dayOf(f.date);to.setMonth(to.getMonth()+3);
-  const ladder={unit:f.unit,gap:f.gap,krw:f.krw,usd,startAsset:Math.round(usd*f.buy+f.krw),stopPct:5,from:f.date,to:`${to.getFullYear()}-${pad(to.getMonth()+1)}-${pad(to.getDate())}`,broker:'',cells};
+  const ladder={unit:f.unit,gap:f.gap,krw:f.krw,usd,startAsset:Math.round(usd*f.buy+f.krw),stopPct:5,from:f.from,to:f.to,broker:'',cells};
   return {ladder,apple:{unit:f.aunit,gap:f.agap,vUsd:f.aunit,vRate:null,vDate:f.date,vKrw:null,maxOpen:2},lt:[],at:[]};
 }
 
@@ -565,6 +565,7 @@ function viewPocket(){
 }
 
 function viewSetup(){
+  krwAuto=true;toAuto=true;
   $('#main').innerHTML=`<section class="setup">
     <h2>환율로 하는 <em>두 가지</em> 게임</h2>
     <div class="lead"><p>기록은 이 폰(브라우저)에만 저장돼요.</p><p>달러는 '사과', 원화는 '돈'이라고 불러요.</p></div>
@@ -572,12 +573,18 @@ function viewSetup(){
       <div class="raise"><h3 style="font-size:18px;font-weight:900;margin-bottom:8px">내 규칙으로 시작</h3><p style="color:var(--mute)">숫자만 넣으면 사다리 칸이 자동으로 생겨요.</p>
         <h4 class="sub">사다리 게임</h4>
         <div class="form f2">
+          <p class="grp">칸</p>
           <label class="f">기준 칸 환율<input id="s-base" inputmode="decimal" value="1350"></label>
           <label class="f">간격 (원)<input id="s-gap" inputmode="decimal" value="3"></label>
-          <label class="f">1칸 달러<input id="s-unit" inputmode="decimal" value="400"></label>
-          <label class="f">달러 산 평균 환율<input id="s-buy" inputmode="decimal" value="1350"></label>
           <label class="f">사과 칸 수 (기준 위)<input id="s-up" inputmode="numeric" value="10"></label>
           <label class="f">돈 칸 수 (기준 아래)<input id="s-down" inputmode="numeric" value="10"></label>
+          <p class="grp">돈</p>
+          <label class="f">1칸 달러<input id="s-unit" inputmode="decimal" value="400"></label>
+          <label class="f">달러 산 평균 환율<input id="s-buy" inputmode="decimal" value="1350"></label>
+          <label class="f" style="grid-column:1/-1">시작 원화<input id="s-krw" inputmode="numeric" value=""></label>
+          <p class="grp">기간</p>
+          <label class="f">실험 시작<input id="s-from" type="date" value="${nowStr().slice(0,10)}"></label>
+          <label class="f">실험 끝<input id="s-to" type="date" value=""></label>
         </div>
         <h4 class="sub g">과실 게임</h4>
         <div class="form f2">
@@ -596,17 +603,26 @@ function setupVals(){
   const g=k=>num($('#s-'+k)?.value);
   const f={base:g('base'),gap:g('gap'),unit:g('unit'),up:Math.round(g('up')??NaN),down:Math.round(g('down')??NaN),buy:g('buy'),aunit:g('aunit'),agap:g('agap'),date:nowStr().slice(0,10)};
   const ok=![f.base,f.gap,f.unit,f.up,f.down,f.buy].some(v=>v==null||Number.isNaN(v))&&f.gap>0&&f.unit>0&&f.up>=0&&f.down>=0;
-  if(ok){let s=0;for(let i=1;i<=f.down;i++)s+=(f.base-i*f.gap)*f.unit;f.krw=Math.round(s)}
-  return {f,ok};
+  if(ok){let s=0;for(let i=1;i<=f.down;i++)s+=(f.base-i*f.gap)*f.unit;f.autoKrw=Math.round(s)}
+  const k=g('krw');f.krw=k!=null&&k>=0?Math.round(k):f.autoKrw;
+  const fr0=$('#s-from')?.value;f.from=/^\d{4}-\d\d-\d\d$/.test(fr0||'')?fr0:f.date;
+  const to0=$('#s-to')?.value;f.to=/^\d{4}-\d\d-\d\d$/.test(to0||'')?to0:plus3(f.from);
+  return {f,ok:ok&&f.to>=f.from};
 }
 function setupRate(){
   if(S||!(rate==null||rateAuto))return;const b=num($('#s-base')?.value);if(b==null)return;
   rate=Math.round(b*100)/100;rateAuto=true;$('#rate').value=rate.toFixed(2);lsSet(LS+':rate',rate);
 }
+const plus3=d=>{const t=dayOf(d);t.setMonth(t.getMonth()+3);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+let krwAuto=true,toAuto=true;
 function setupCalc(){
   setupRate();
-  const el=$('#s-calc');if(!el)return;const {f,ok}=setupVals();
-  el.innerHTML=ok?`필요한 원화 <b class="n">${won(f.krw)}원</b> · 달러 <b class="n">${won(f.up*f.unit)}달러</b> (사과 ${f.up}칸)<br><span>돈 칸 ${f.down}개를 모두 살 수 있는 원화예요. 실제 금액이 다르면 시작한 뒤 설정에서 고쳐요.</span>`:'숫자를 모두 채우면 필요한 원화를 계산해 드려요.';
+  const el=$('#s-calc');if(!el)return;
+  const ki=$('#s-krw'),ti=$('#s-to');
+  if(krwAuto&&ki){const {f}=setupVals();ki.value=f.autoKrw!=null?f.autoKrw:''}
+  if(toAuto&&ti){const v=$('#s-from').value;ti.value=/^\d{4}-\d\d-\d\d$/.test(v)?plus3(v):''}
+  const {f,ok}=setupVals();
+  el.innerHTML=ok?`달러 <b class="n">${won(f.up*f.unit)}달러</b> (사과 ${f.up}칸) · 원화 <b class="n">${won(f.krw)}원</b><br>시작 자산 <b class="n">${won(Math.round(f.up*f.unit*f.buy+f.krw))}원</b><br><span>${krwAuto?`시작 원화는 돈 칸 ${f.down}개를 모두 살 수 있는 금액으로 넣었어요. 실제 금액이 다르면 고쳐 넣어요.`:'시작 원화는 직접 넣은 금액이에요.'}</span>`:'숫자와 날짜를 모두 채워 주세요.';
 }
 
 /* ---------- 거래 창 ---------- */
@@ -904,7 +920,7 @@ document.addEventListener('click',async e=>{
   else if(a==='seed-sample')seed(sampleSeed());
   else if(a==='reset'){if(armed==='reset'){armed=null;S=null;try{localStorage.removeItem(LS+':data');localStorage.removeItem(LS+':bk')}catch(err){}b.textContent='처음부터 다시';viewSetup();scrollTo(0,0);toast('기록을 모두 지웠어요.')}else{armed='reset';b.textContent='정말 다 지울까요? 한 번 더';b.classList.add('arm')}}
   else if(a==='install'){if(installEvt){installEvt.prompt();installEvt=null;$('#inst').hidden=true}}
-  else if(a==='seed-blank'){const {f,ok}=setupVals();if(!ok||f.aunit==null||f.agap==null){toast('모든 칸을 숫자로 채워 주세요.');return}seed(blankSeed(f))}
+  else if(a==='seed-blank'){const {f,ok}=setupVals();if(!ok||f.aunit==null||f.agap==null){toast('모든 칸을 숫자로 채워 주세요.');return}krwAuto=true;toAuto=true;seed(blankSeed(f))}
   else if(a==='csv')saveCsv();
   else if(a==='backup')saveBackup();
   else if(a==='restore-open'){openModal(`<h3 id="m-title">백업 불러오기</h3>
@@ -924,7 +940,7 @@ document.addEventListener('input',e=>{
   if(id==='rate'){rateAuto=false;rate=num(e.target.value);lsSet(LS+':rate',rate??'');clearTimeout(boot.r);boot.r=setTimeout(()=>{if(S&&tab!=='pocket'){const y=scrollY;render();scrollTo(0,y)}else hint()},250)}
   else if(id&&id.startsWith('lt-'))ltPreview();
   else if(id&&id.startsWith('at-'))atPreview();
-  else if(id&&id.startsWith('s-'))setupCalc();
+  else if(id&&id.startsWith('s-')){if(id==='s-krw')krwAuto=e.target.value.trim()==='';if(id==='s-to')toAuto=false;setupCalc()}
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='lt-cell'){const c=S.ladder.cells.find(x=>x.p===Number(e.target.value));if(c){$(c.s==='apple'?'#lt-sell':'#lt-buy').checked=true;$('#lt-cost').value=c.buy??''}ltPreview()}
